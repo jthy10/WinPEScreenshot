@@ -31,11 +31,13 @@ Saves the screenshot to the given path instead.
 
 ## Building
 
-The utility is a single C++ source file (`screenshot_timestamp.cpp`) using only the Win32 API, so it can be compiled with the standard tools available in the Windows SDK / WDK (which are typically already on hand when building or customizing a WinPE image):
+The utility is a single C++ source file (`WinPEScreenshot.cpp`) using only the Win32 API, so it can be compiled with the standard tools available in the Windows SDK / WDK (which are typically already on hand when building or customizing a WinPE image):
 
 ```
-cl /EHsc screenshot_timestamp.cpp /link user32.lib gdi32.lib
+cl /EHsc WinPEScreenshot.cpp /link user32.lib gdi32.lib
 ```
+
+A prebuilt `WinPEScreenshot.exe` is also available on the [Releases](../../releases) page if you'd rather not compile it yourself.
 
 Copy the resulting `.exe` into your WinPE image (e.g. under `Windows\System32` or alongside your boot scripts) using DISM, or run it directly from removable media while booted into PE.
 
