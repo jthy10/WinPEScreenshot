@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            msvc: x64
+          - arch: x86
+            msvc: amd64_x86
+          - arch: arm64
+            msvc: amd64_arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up MSVC (${{ matrix.arch }})
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.msvc }}
+
+      - name: Build
+        shell: cmd
+        run: |
+          rc /nologo WinPEScreenshot.rc
+          cl /nologo /W4 /O1 /MT /EHsc WinPEScreenshot.cpp /Fe:WinPEScreenshot-${{ matrix.arch }}.exe /link user32.lib gdi32.lib advapi32.lib WinPEScreenshot.res
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinPEScreenshot-${{ matrix.arch }}
+          path: WinPEScreenshot-${{ matrix.arch }}.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: WinPEScreenshot-*.exe
